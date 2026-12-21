@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>몬티의 문 — 픽셀 게임</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Gowun+Dodum&display=swap');
+:root{--ink:#24233b;--navy:#27294b;--purple:#514b83;--lav:#aaa4d8;--cream:#fff5d9;--gold:#ffd36e;--mint:#8fe0bd;--red:#ed8585;--shadow:#17182e}
+*{box-sizing:border-box} body{margin:0;min-height:100vh;background:#242744;color:var(--cream);font-family:'Gowun Dodum',sans-serif;image-rendering:pixelated;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:16px 16px}
+.wrap{width:min(960px,94vw);margin:0 auto;padding:26px 0 40px}.top{text-align:center}.eyebrow{font:10px 'Press Start 2P';color:var(--mint);letter-spacing:1px}.title{font:clamp(22px,4vw,36px) 'Press Start 2P';line-height:1.5;color:var(--gold);text-shadow:4px 4px 0 #9d5a65;margin:18px 0 10px}.subtitle{font-size:17px;color:#e2def8;margin:0 0 22px}
+.panel{background:var(--cream);color:var(--ink);border:4px solid var(--shadow);box-shadow:7px 7px 0 var(--shadow);padding:20px;margin:18px 0}.status{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;font-weight:bold}.step{background:#e5e0fb;border:2px solid var(--purple);padding:8px 12px;font-size:14px}.message{font-size:18px;line-height:1.65;margin:14px 0 2px}.arena{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,3vw,26px);margin:24px auto 16px;max-width:760px}.door-wrap{text-align:center}.door-num{font:12px 'Press Start 2P';color:var(--gold);margin-bottom:12px}.door{width:100%;max-width:190px;aspect-ratio: .78;border:5px solid #17182e;background:#a96e55;box-shadow:inset 0 0 0 5px #d99b70,7px 7px 0 #17182e;position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;margin:auto;transition:transform .12s,filter .12s;padding:0;color:inherit}.door:before{content:'';position:absolute;inset:12px;border:3px solid #70483f;pointer-events:none}.door:after{content:'';position:absolute;right:16%;top:50%;width:10px;height:10px;background:var(--gold);border:2px solid #70483f}.door:hover:not(:disabled){transform:translateY(-5px);filter:brightness(1.12)}.door:disabled{cursor:default}.door.selected{outline:4px dashed var(--gold);outline-offset:6px}.door.open{background:#6e759b;box-shadow:inset 0 0 0 5px #aeb7d9,7px 7px 0 #17182e}.door.open:before{border-color:#505779}.door.open:after{display:none}.door .inside{font-size:clamp(34px,7vw,58px);z-index:1;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.25))}.door-label{font-size:13px;margin-top:12px;color:#e5e0fb;min-height:20px}
+.controls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:18px 0}.btn{font-family:'Gowun Dodum',sans-serif;font-weight:bold;font-size:16px;padding:12px 20px;border:3px solid var(--shadow);box-shadow:4px 4px 0 var(--shadow);background:var(--gold);color:var(--ink);cursor:pointer}.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--shadow)}.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--shadow)}.btn.secondary{background:#c9c3f1}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:4px 4px 0 var(--shadow)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.stat{background:#34365d;color:var(--cream);border:3px solid var(--shadow);padding:12px;text-align:center}.stat small{display:block;color:#c9c5ec;font-size:12px}.stat strong{display:block;font:18px 'Press Start 2P';color:var(--gold);margin-top:10px}.legend{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;color:#d8d4f2;font-size:13px;margin-top:14px}.legend span{display:flex;align-items:center;gap:6px}.dot{width:11px;height:11px;display:inline-block;border:2px solid var(--shadow)}.dot.car{background:var(--gold)}.dot.goat{background:var(--mint)}
+.note{font-size:14px;line-height:1.6;color:#d3d0eb;text-align:center;margin:22px auto 0;max-width:700px}.result{font-size:20px;font-weight:bold;text-align:center;margin:18px 0 4px}.result.win{color:#8ff0bf}.result.lose{color:#ffaaaa}.hidden{display:none!important}
+.explain{margin-top:28px}.explain h2{font:clamp(16px,3vw,22px) 'Press Start 2P';line-height:1.6;color:var(--gold);text-align:center}.explain-intro{color:#e2def8;text-align:center;line-height:1.7}.prob-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}.prob-card{background:#fff5d9;color:#24233b;border:4px solid #17182e;box-shadow:5px 5px 0 #17182e;padding:16px}.prob-card h3{font-size:18px;margin:0 0 8px}.fraction{font:clamp(24px,5vw,34px) 'Press Start 2P';color:#514b83;margin:14px 0}.prob-card p{line-height:1.65;margin:8px 0}.branch{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.branch>div{background:#34365d;border:3px solid #17182e;padding:14px;text-align:center}.branch strong{display:block;color:#ffd36e;font-size:20px;margin:8px}.mini-arena{display:flex;justify-content:center;gap:10px;margin:16px 0;flex-wrap:wrap}.mini-door{width:82px;height:108px;border:4px solid #17182e;background:#a96e55;box-shadow:inset 0 0 0 4px #d99b70;display:flex;align-items:center;justify-content:center;font-size:32px;position:relative}.mini-door.chosen{outline:4px dashed #ffd36e;outline-offset:3px}.mini-door.demo-pick{cursor:pointer;color:#24233b}.mini-door.demo-pick:disabled{cursor:default;opacity:1}.mini-door.revealed{background:#6e759b}.mini-door.car{background:#6d9c82}.mini-label{font-size:12px;text-align:center;margin-top:6px;color:#e2def8}.demo-box{background:#fff5d9;color:#24233b;border:4px solid #17182e;box-shadow:5px 5px 0 #17182e;padding:16px;margin-top:18px}.demo-box h3{margin:0 0 8px}.demo-box p{line-height:1.65}.demo-status{font-weight:bold;color:#514b83;min-height:28px}.guided-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(180px,1fr);gap:14px;align-items:center}.calc-panel{background:#e5e0fb;border:3px solid #514b83;padding:14px;min-height:150px}.calc-panel h4{margin:0 0 10px;color:#514b83}.calc-panel p{margin:8px 0;line-height:1.6}.calc-panel strong{display:block;font:clamp(20px,4vw,27px) 'Press Start 2P';color:#514b83;margin-top:12px}.mini-door:disabled{opacity:1;cursor:default}@media(max-width:560px){.guided-layout{grid-template-columns:1fr}}.final-note{background:#e5e0fb;border-left:6px solid #514b83;padding:14px;line-height:1.7;margin-top:16px}
+@media(max-width:560px){.prob-grid,.branch{grid-template-columns:1fr}.mini-door{width:70px;height:94px}}
+@media(max-width:560px){.wrap{padding-top:20px}.panel{padding:14px}.arena{gap:8px}.door{border-width:4px}.door:before{inset:8px}.door:after{width:8px;height:8px;right:13%}.door-label{font-size:11px}.stats{gap:6px}.stat{padding:9px 4px}.stat strong{font-size:13px}.message{font-size:16px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <div class="eyebrow">★ PIXEL GAME / PROBABILITY ★</div>
+    <h1 class="title">MONTY'S DOORS</h1>
+    <p class="subtitle">세 개의 문 뒤에 숨겨진 자동차를 찾아라!</p>
+  </header>
+  <section class="panel">
+    <div class="status"><span class="step" id="step">STEP 1 · 문 선택</span><span>🚗 자동차 1개　🐐 염소 2개</span></div>
+    <p class="message" id="message">문 3개 중 자동차가 있다고 생각하는 문 하나를 선택해 봐!</p>
+    <div class="arena" id="arena">
+      <div class="door-wrap"><div class="door-num">DOOR 1</div><button class="door" data-door="0" aria-label="1번 문"><span class="inside">?</span></button><div class="door-label" id="label0">선택 가능</div></div>
+      <div class="door-wrap"><div class="door-num">DOOR 2</div><button class="door" data-door="1" aria-label="2번 문"><span class="inside">?</span></button><div class="door-label" id="label1">선택 가능</div></div>
+      <div class="door-wrap"><div class="door-num">DOOR 3</div><button class="door" data-door="2" aria-label="3번 문"><span class="inside">?</span></button><div class="door-label" id="label2">선택 가능</div></div>
+    </div>
+    <div class="controls">
+      <button class="btn secondary hidden" id="stay">처음 선택 유지</button>
+      <button class="btn hidden" id="switch">다른 문으로 변경</button>
+      <button class="btn hidden" id="next">다음 게임</button>
+    </div>
+    <div class="result hidden" id="result"></div>
+  </section>
+  <section class="stats">
+    <div class="stat"><small>진행한 게임</small><strong id="played">0</strong></div>
+    <div class="stat"><small>유지해서 성공</small><strong id="stayWins">0</strong></div>
+    <div class="stat"><small>변경해서 성공</small><strong id="switchWins">0</strong></div>
+  </section>
+  <div class="legend"><span><i class="dot car"></i> 자동차</span><span><i class="dot goat"></i> 염소</span></div>
+  <p class="note">문 하나를 골라 봐! 사회자가 염소 문 하나를 열어주면, 처음 선택을 유지할지 바꿀지 정하면 돼.</p>
+  <div class="controls">
+    <button class="btn secondary" id="viewExplain">원리 바로 보기</button>
+  </div>
+
+  <section class="explain panel hidden" id="explainPage">
+    <div class="eyebrow" style="text-align:center;color:#514b83">★ STAGE CLEAR / HOW IT WORKS ★</div>
+    <h2>왜 바꾸는 게 유리할까?</h2>
+    <p class="explain-intro">처음 고른 문이 맞을 확률은 <b>1/3</b>, 틀렸을 확률은 <b>2/3</b>야.</p>
+    <div class="prob-grid">
+      <article class="prob-card">
+        <h3>① 그대로 있으면</h3>
+        <div class="fraction">1 / 3</div>
+        <p>처음에 자동차를 골랐을 때만 성공!</p>
+      </article>
+      <article class="prob-card">
+        <h3>② 다른 문으로 바꾸면</h3>
+        <div class="fraction">2 / 3</div>
+        <p>처음에 염소를 골랐다면, 남은 문에는 자동차가 있어!</p>
+      </article>
+    </div>
+    <h3 style="text-align:center;color:#ffd36e">처음 선택은 둘 중 하나!</h3>
+    <div class="branch">
+      <div>🚗 자동차를 골랐을 때<strong>1 / 3</strong><span>유지하면 성공</span></div>
+      <div>🐐 염소를 골랐을 때<strong>2 / 3</strong><span>바꾸면 성공</span></div>
+    </div>
+    <p class="explain-intro">그래서 <b>바꾸면 2/3 확률로 성공</b>해. 아래에서 직접 확인해 봐!</p>
+
+    <div class="demo-box">
+      <h3>직접 눌러서 확인하기</h3>
+      <p>연습에서는 자동차가 3번 문에 있다고 가정할게.</p>
+
+      <section id="keepStage">
+        <h3>1단계 · 처음 선택 유지</h3>
+        <p>문 하나를 눌러 봐. 처음 고른 문이 맞을 확률은 얼마일까?</p>
+        <div class="guided-layout">
+          <div class="mini-arena" id="keepArena">
+            <div><button type="button" class="mini-door keep-pick">🐐</button><div class="mini-label">문 1</div></div>
+            <div><button type="button" class="mini-door keep-pick">🐐</button><div class="mini-label">문 2</div></div>
+            <div><button type="button" class="mini-door keep-pick car">🚗</button><div class="mini-label">문 3</div></div>
+          </div>
+          <aside class="calc-panel" aria-live="polite">
+            <h4>확률 계산</h4>
+            <p id="keepCalc">아직 문을 선택하지 않았어.</p>
+            <strong id="keepFraction">—</strong>
+          </aside>
+        </div>
+        <p class="demo-status" id="keepStatus">세 문 중 하나를 선택해 봐.</p>
+        <div class="controls">
+          <button class="btn" id="toSwitchStage" disabled>다음: 선택 변경 확률 확인</button>
+        </div>
+      </section>
+
+      <section id="switchStage" class="hidden">
+        <h3>2단계 · 다른 문으로 변경</h3>
+        <p>이번에는 염소 문을 처음 골랐다고 해 보자. 1번이나 2번 문을 눌러 봐.</p>
+        <div class="guided-layout">
+          <div class="mini-arena" id="switchArena">
+            <div><button type="button" class="mini-door switch-pick">🐐</button><div class="mini-label">문 1 · 염소</div></div>
+            <div><button type="button" class="mini-door switch-pick">🐐</button><div class="mini-label">문 2 · 염소</div></div>
+            <div><button type="button" class="mini-door switch-car car" disabled>🚗</button><div class="mini-label">문 3 · 자동차</div></div>
+          </div>
+          <aside class="calc-panel" aria-live="polite">
+            <h4>확률 계산</h4>
+            <p id="switchCalc">먼저 염소 문을 선택해 봐.</p>
+            <strong id="switchFraction">—</strong>
+          </aside>
+        </div>
+        <p class="demo-status" id="switchStatus">1번 또는 2번 문을 눌러 봐. 선택하면 사회자가 다른 염소 문을 열어줄게.</p>
+        <div class="controls">
+          <span id="switchHint" class="demo-status">처음 선택 후 남은 문을 직접 눌러 바꿔 봐.</span>
+          <button class="btn secondary" id="switchRestart">변경 과정 다시 보기</button>
+        </div>
+      </section>
+      <div class="controls">
+        <button class="btn secondary" id="keepRestart">유지 과정 다시 보기</button>
+      </div>
+    </div>
+    <div class="final-note"><b>한 줄 정리</b><br>그대로 있으면 <b>1/3</b>, 바꾸면 <b>2/3</b> 확률로 성공해! 처음 선택이 틀렸을 가능성이 더 크기 때문이야.</div>
+    <div class="controls"><button class="btn" id="restartAll">처음부터 10게임 다시 하기</button></div>
+  </section>
+</main>
+<script>
+const doors=[...document.querySelectorAll('.door')];
+const labels=[0,1,2].map(i=>document.getElementById('label'+i));
+const message=document.getElementById('message'),step=document.getElementById('step');
+const stayBtn=document.getElementById('stay'),switchBtn=document.getElementById('switch'),nextBtn=document.getElementById('next'),result=document.getElementById('result');
+let car=-1,choice=-1,opened=-1,phase='choose',played=0,stayWins=0,switchWins=0;
+function shuffleCar(){car=Math.floor(Math.random()*3)}
+function reset(){shuffleCar();choice=-1;opened=-1;phase='choose';step.textContent='STEP 1 · 문 선택';message.textContent='문 3개 중 자동차가 있다고 생각하는 문 하나를 선택해 봐!';result.className='result hidden';result.textContent='';stayBtn.classList.add('hidden');switchBtn.classList.add('hidden');nextBtn.classList.add('hidden');doors.forEach((d,i)=>{d.disabled=false;d.className='door';d.querySelector('.inside').textContent='?';labels[i].textContent='선택 가능'});}
+function showHostDoor(){const options=[0,1,2].filter(i=>i!==choice&&i!==car);opened=options[Math.floor(Math.random()*options.length)];doors[opened].disabled=true;doors[opened].classList.add('open');doors[opened].querySelector('.inside').textContent='🐐';labels[opened].textContent='사회자가 공개한 염소';phase='decide';step.textContent='STEP 2 · 선택 결정';message.textContent=`사회자가 ${opened+1}번 문을 열어 염소를 보여줬어. 이제 선택을 유지할까, 바꿀까?`;doors.forEach((d,i)=>{if(i!==opened)d.disabled=true;if(i===choice){d.classList.add('selected');labels[i].textContent='처음 선택한 문'}});stayBtn.classList.remove('hidden');switchBtn.classList.remove('hidden');}
+function choose(i){if(phase!=='choose')return;choice=i;showHostDoor();}
+function finish(switched){const finalChoice=switched?[0,1,2].find(i=>i!==choice&&i!==opened):choice;const won=finalChoice===car;played++;if(switched&&won)switchWins++;if(!switched&&won)stayWins++;doors.forEach((d,i)=>{d.disabled=true;d.classList.remove('selected');d.classList.add('open');d.querySelector('.inside').textContent=i===car?'🚗':'🐐';labels[i].textContent=i===car?'자동차!':(i===opened?'사회자가 공개':'염소')});doors[finalChoice].classList.add('selected');phase='done';step.textContent='STEP 3 · 결과 확인';message.textContent=switched?`선택을 바꿔 ${finalChoice+1}번 문을 골랐어.`:`처음 선택한 ${finalChoice+1}번 문을 유지했어.`;result.textContent=won?'🎉 성공! 자동차를 찾았어!':'아쉽지만 염소야. 다음 게임에서 다시 도전해 봐!';result.className='result '+(won?'win':'lose');stayBtn.classList.add('hidden');switchBtn.classList.add('hidden');if(played>=10){nextBtn.classList.add('hidden');document.getElementById('explainPage').classList.remove('hidden');document.getElementById('explainPage').scrollIntoView({behavior:'smooth',block:'start'});}else{nextBtn.classList.remove('hidden');}document.getElementById('played').textContent=played;document.getElementById('stayWins').textContent=stayWins;document.getElementById('switchWins').textContent=switchWins;}
+doors.forEach(d=>d.addEventListener('click',()=>choose(Number(d.dataset.door))));stayBtn.addEventListener('click',()=>finish(false));switchBtn.addEventListener('click',()=>finish(true));nextBtn.addEventListener('click',reset);
+document.getElementById('viewExplain').addEventListener('click',()=>{
+  document.getElementById('explainPage').classList.remove('hidden');
+  document.getElementById('explainPage').scrollIntoView({behavior:'smooth',block:'start'});
+});
+document.getElementById('restartAll').addEventListener('click',()=>{
+  played=0;stayWins=0;switchWins=0;
+  document.getElementById('played').textContent='0';
+  document.getElementById('stayWins').textContent='0';
+  document.getElementById('switchWins').textContent='0';
+  document.getElementById('explainPage').classList.add('hidden');
+  reset();
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+const keepButtons=[...document.querySelectorAll('.keep-pick')];
+const keepCalc=document.getElementById('keepCalc');
+const keepFraction=document.getElementById('keepFraction');
+const keepStatus=document.getElementById('keepStatus');
+const toSwitchStage=document.getElementById('toSwitchStage');
+let keepChosen=-1;
+keepButtons.forEach((button,i)=>{
+  button.addEventListener('click',()=>{
+    keepChosen=i;
+    keepButtons.forEach((b,j)=>{b.disabled=true;if(j===i)b.classList.add('chosen');});
+    keepCalc.textContent='자동차 문은 3개 중 1개!';
+    keepFraction.textContent='1 / 3';
+    keepStatus.textContent=i===2
+      ? '자동차를 골랐어! 하지만 처음부터 맞힐 확률은 1/3이야.'
+      : '염소를 골랐어. 처음 선택이 맞을 확률은 여전히 1/3이야.';
+    toSwitchStage.disabled=false;
+  });
+});
+toSwitchStage.addEventListener('click',()=>{
+  document.getElementById('keepStage').classList.add('hidden');
+  document.getElementById('switchStage').classList.remove('hidden');
+  document.getElementById('switchStage').scrollIntoView({behavior:'smooth',block:'start'});
+});
+let switchChoice=-1;
+let switchStep=0;
+const switchButtons=[...document.querySelectorAll('.switch-pick')];
+const switchCalc=document.getElementById('switchCalc');
+const switchFraction=document.getElementById('switchFraction');
+const switchStatus=document.getElementById('switchStatus');
+const switchCarButton=document.querySelector('.switch-car');
+function resetSwitch(){
+  switchChoice=-1;switchStep=0;
+  switchButtons.forEach(b=>{b.disabled=false;b.className='mini-door switch-pick';});
+  document.querySelector('.switch-car').className='mini-door switch-car car';
+  document.querySelector('#switchArena .mini-label:last-child').textContent='문 3 · 자동차';
+  switchCalc.textContent='먼저 염소 문을 선택해 봐.';
+  switchFraction.textContent='—';
+  switchStatus.textContent='1번 또는 2번 문을 눌러 봐. 선택하면 사회자가 다른 염소 문을 열어줄게.';
+  switchCarButton.disabled=true;
+}
+switchButtons.forEach((button,i)=>{
+  button.addEventListener('click',()=>{
+    if(switchStep!==0)return;
+    switchChoice=i;switchStep=1;
+    button.classList.add('chosen');button.disabled=true;
+    const other=1-i;
+    const goat=switchButtons[other];
+    goat.className='mini-door revealed';goat.textContent='🐐';goat.disabled=true;
+    switchCalc.textContent='처음에 염소를 골랐을 확률은 2/3!';
+    switchFraction.textContent='2 / 3';
+    switchStatus.textContent=`${i+1}번 문을 골랐어. 사회자가 ${other+1}번 문을 열었어! 이제 3번 문으로 바꿔 봐.`;
+    switchCarButton.disabled=false;
+    switchCarButton.textContent='🚗';
+    document.querySelector('#switchArena .mini-label:last-child').textContent='문 3 · 바꾸기';
+  });
+});
+switchCarButton.addEventListener('click',()=>{
+  if(switchStep!==1)return;
+  switchStep=2;switchCarButton.disabled=true;
+  switchButtons[switchChoice].className='mini-door revealed';switchButtons[switchChoice].textContent='🐐';
+  switchCarButton.classList.add('chosen');
+  switchCalc.textContent='바꾸면 자동차 문만 남아. 이 경우 성공 확률은 1이야!';
+  switchFraction.textContent='2 / 3 × 1 = 2 / 3';
+  switchStatus.textContent='정답! 처음에 염소를 골랐으니 바꾸면 자동차를 얻어. 전체적으로 바꾸기 전략의 성공 확률은 2/3이야.';
+});
+document.getElementById('switchRestart').addEventListener('click',resetSwitch);
+document.getElementById('keepRestart').addEventListener('click',()=>{
+  keepChosen=-1;
+  keepButtons.forEach(b=>{b.disabled=false;b.className='mini-door keep-pick';});
+  keepCalc.textContent='아직 문을 선택하지 않았어.';
+  keepFraction.textContent='—';
+  keepStatus.textContent='세 문 중 하나를 선택해 봐.';
+  toSwitchStage.disabled=true;
+  document.getElementById('switchStage').classList.add('hidden');
+  document.getElementById('keepStage').classList.remove('hidden');
+  resetSwitch();
+});
+reset();
+</script>
+</body>
+</html>
